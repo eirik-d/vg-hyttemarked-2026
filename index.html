@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Sjøhyttemarkedet sommeren 2026 — FINN data for VG</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --finn-blue-light: #06BEFB;
+    --finn-blue-dark: #0063FB;
+    --finn-blue-bg: #E8F7FE;
+    --finn-text: #474445;
+    --finn-text-muted: #767171;
+    --finn-coral: #FF5844;
+    --finn-green: #28CD94;
+    --finn-yellow: #FFDA6A;
+    --finn-grey-100: #F4F4F4;
+    --finn-grey-200: #E8E8E8;
+    --finn-grey-300: #D3D3D3;
+    --finn-white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: var(--finn-grey-100); }
+  body {
+    font-family: 'Inter', Arial, system-ui, sans-serif;
+    background: var(--finn-grey-100);
+    color: var(--finn-text);
+    line-height: 1.5;
+    padding: 32px 24px;
+  }
+  .page { max-width: 1100px; margin: 0 auto; }
+
+  .header {
+    background: var(--finn-blue-dark);
+    color: var(--finn-white);
+    padding: 32px 40px;
+    border-radius: 16px 16px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '🌊';
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: 0.35;
+  }
+  .header .eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    max-width: 80%;
+  }
+  .header .meta {
+    font-size: 15px;
+    opacity: 0.9;
+  }
+
+  .tldr {
+    background: var(--finn-blue-light);
+    color: var(--finn-text);
+    padding: 20px 40px;
+    font-size: 17px;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .tldr strong { font-weight: 900; }
+
+  .qa-wrap {
+    background: var(--finn-white);
+    border-radius: 0 0 16px 16px;
+    padding: 8px 0 40px;
+  }
+  .qa {
+    padding: 32px 40px;
+    border-bottom: 1px solid var(--finn-grey-200);
+  }
+  .qa:last-child { border-bottom: none; }
+
+  .q-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--finn-blue-dark);
+    color: var(--finn-white);
+    border-radius: 50%;
+    font-weight: 900;
+    font-size: 15px;
+    margin-right: 12px;
+    vertical-align: middle;
+  }
+  .question {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--finn-text);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .answer-headline {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--finn-blue-dark);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .answer-body {
+    font-size: 16px;
+    color: var(--finn-text);
+    margin-bottom: 16px;
+  }
+  .answer-body p { margin-bottom: 10px; }
+  .answer-body strong { font-weight: 700; }
+  .answer-body ul, .answer-body ol { margin-left: 24px; margin-bottom: 12px; }
+
+  .stat-row {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    flex: 1;
+    min-width: 200px;
+    background: var(--finn-blue-bg);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .stat-card.coral { background: #FFEDEA; }
+  .stat-card.green { background: #E6F9F2; }
+  .stat-card.yellow { background: #FFF7DC; }
+  .stat-card.grey { background: var(--finn-grey-100); }
+  .stat-card.dark { background: var(--finn-blue-dark); color: var(--finn-white); }
+  .stat-card.dark .stat-value { color: var(--finn-white); }
+  .stat-card.dark .stat-label { color: rgba(255,255,255,0.85); }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--finn-blue-dark);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-card.coral .stat-value { color: var(--finn-coral); }
+  .stat-card.green .stat-value { color: var(--finn-green); }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--finn-text-muted);
+    font-weight: 500;
+  }
+
+  /* Hero stat - for the biggest numbers */
+  .hero-stat {
+    background: linear-gradient(135deg, #06BEFB 0%, #0063FB 100%);
+    color: var(--finn-white);
+    padding: 28px 32px;
+    border-radius: 14px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .hero-stat .hero-big {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .hero-stat .hero-label {
+    font-size: 16px;
+    font-weight: 700;
+    opacity: 0.95;
+  }
+  .hero-stat .hero-sub {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th {
+    background: var(--finn-grey-100);
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 700;
+    color: var(--finn-text);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--finn-grey-200);
+  }
+  th.num { text-align: right; }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--finn-grey-200);
+    color: var(--finn-text);
+  }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.pos { color: var(--finn-green); font-weight: 700; }
+  td.neg { color: var(--finn-coral); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight td { background: #E8F7FE; }
+
+  .bar-list { margin: 12px 0; }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 12px;
+  }
+  .bar-label {
+    width: 220px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--finn-text);
+  }
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--finn-grey-100);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--finn-blue-dark);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    color: var(--finn-white);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .bar-fill.light { background: var(--finn-blue-light); color: var(--finn-text); }
+  .bar-fill.coral { background: var(--finn-coral); }
+  .bar-fill.green { background: var(--finn-green); }
+  .bar-fill.grey { background: var(--finn-text-muted); color: var(--finn-white); }
+  .bar-value {
+    width: 100px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Price segment chart — paired bars */
+  .price-seg-wrap {
+    background: var(--finn-grey-100);
+    padding: 24px;
+    border-radius: 12px;
+    margin: 16px 0;
+  }
+  .price-seg {
+    display: grid;
+    grid-template-columns: 140px 1fr 110px;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .price-seg:last-child { margin-bottom: 0; }
+  .price-seg-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--finn-text);
+  }
+  .price-seg-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .price-seg-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .price-seg-bar .label {
+    width: 50px;
+    color: var(--finn-text-muted);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .price-seg-bar .track {
+    flex: 1;
+    height: 26px;
+    background: var(--finn-white);
+    border-radius: 4px;
+    overflow: visible;
+    position: relative;
+  }
+  .price-seg-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    position: relative;
+  }
+  .price-seg-bar.now .fill { background: var(--finn-blue-dark); }
+  .price-seg-bar.then .fill { background: var(--finn-text-muted); }
+  .price-seg-bar.highlight .fill { background: var(--finn-green); }
+  .price-seg-bar .value-inside,
+  .price-seg-bar .value-outside {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .price-seg-bar .value-inside {
+    left: 10px;
+    color: var(--finn-white);
+  }
+  .price-seg-bar .value-outside {
+    left: calc(100% + 8px);
+    color: var(--finn-text);
+  }
+  .price-seg-delta {
+    text-align: right;
+    font-weight: 800;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  .delta-pos { color: var(--finn-green); }
+  .delta-neg { color: var(--finn-coral); }
+
+  .quote {
+    background: var(--finn-blue-dark);
+    color: var(--finn-white);
+    padding: 24px 28px;
+    border-radius: 12px;
+    margin-top: 20px;
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.55;
+    position: relative;
+  }
+  .quote::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--finn-blue-light);
+    line-height: 1;
+    font-style: normal;
+  }
+
+  .footer {
+    text-align: center;
+    color: var(--finn-text-muted);
+    font-size: 12px;
+    padding: 20px 40px;
+    background: var(--finn-grey-100);
+    border-radius: 0 0 16px 16px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--finn-yellow);
+    color: var(--finn-text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag.coral { background: var(--finn-coral); color: var(--finn-white); }
+  .tag.green { background: var(--finn-green); color: var(--finn-white); }
+  .tag.blue { background: var(--finn-blue-light); color: var(--finn-text); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="eyebrow">FINN Eiendom · Markedsanalyse for VG · 12. juni 2026</div>
+  <h1>Sjøhyttemarkedet sommeren 2026</h1>
+  <div class="meta">Eirik Dysthe, talsperson FINN Eiendom · Tall fra FINN per 12. juni 2026</div>
+</div>
+
+<div class="tldr">
+  <strong>Kort sagt:</strong> Sjøhyttemarkedet er fortsatt raskt — det går i median <strong>17 dager fra annonsen publiseres til hytta er markert solgt</strong> på FINN, omtrent som i fjor og forifjor. Det som har endret seg, er <strong>fordelingen</strong>: 122 færre rimelige sjøhytter under 3 millioner er til salgs (-16 %), mens <strong>antall sjøhytter over 20 millioner har gått fra 13 til 28</strong> på ett år. Sjøhytte-tilbudet polariseres.
+</div>
+
+<div class="qa-wrap">
+
+<!-- Q1 -->
+<div class="qa">
+  <div class="question"><span class="q-number">1</span>Hvor mange hytter/fritidsboliger ligger ute på FINN akkurat nå — og hvordan skiller det seg fra i fjor sommer / tidligere i år? Hvordan vil du kategorisere utvalget?</div>
+
+  <div class="answer-headline">6,287 fritidsboliger til salgs totalt — fjellhytter dominerer, men sjøhytter er det vi tenker på som «sommerhytter».</div>
+
+  <div class="answer-body"><p><strong>Slik fordeler de 6,287 fritidsboligene seg på FINN sine tre offisielle hyttekategorier:</strong></p></div>
+
+  <div class="price-seg-wrap" style="margin-bottom: 20px;">
+
+    <div class="price-seg">
+      <div class="price-seg-label">⛰️ På fjellet</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 100%;"><span class="value-inside">3,372 hytter (53,6 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 100%;"><span class="value-inside">3,429 hytter (53,7 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta">-57 stk<br><span style="font-size:11px; font-weight: 500;">-1,7 %</span></div>
+    </div>
+
+    <div class="price-seg">
+      <div class="price-seg-label"><strong>🌊 Ved sjøen</strong></div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar highlight"><span class="label">2026</span><div class="track"><div class="fill" style="width: 45.5%;"><span class="value-inside">1,535 hytter (24,4 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 49.4%;"><span class="value-inside">1,692 hytter (26,5 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-neg">-157 stk<br><span style="font-size:11px; font-weight: 500;">-9,3 %</span></div>
+    </div>
+
+    <div class="price-seg" style="margin-bottom: 0;">
+      <div class="price-seg-label">🌲 Innlandet</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 19.4%;"><span class="value-outside">653 hytter (10,4 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 20.9%;"><span class="value-outside">718 hytter (11,2 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-neg">-65 stk<br><span style="font-size:11px; font-weight: 500;">-9,1 %</span></div>
+    </div>
+
+  </div>
+
+  <div class="answer-body">
+    <p><strong>Totalt 6,287 fritidsboliger</strong> ligger ute på FINN akkurat nå — 1,5 % færre enn samme dag i fjor (6,386). Tilbudet er omtrent på linje med fjoråret i sum, men sjøhyttene har krympet mest (-9,3 %).</p>
+
+    <p><strong>Hvordan vi tenker om utvalget:</strong> Fjellhyttene dominerer markedet med over halvparten av annonsene — og det er <strong>masse kjempefine fjellhytter og innlandshytter som er supre å tilbringe sommermånedene på</strong>. Mange av landets beste turdestinasjoner ligger nettopp der.</p>
+
+    <p>Men når VG og andre snakker om <strong>«sommerhytter»</strong>, er det i praksis sjøhyttene folk drømmer om — bading, båt, brygge, fiske. Derfor avgrenser vi resten av denne analysen til de <strong>1,535 sjøhyttene</strong> til salgs nå.</p>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="qa">
+  <div class="question"><span class="q-number">2</span>Er det flere hytter som blir liggende lenger ute nå enn tidligere? Hvor lang tid ligger annonser typisk ute nå, sammenlignet med tidligere?</div>
+
+  <div class="answer-headline">Sjøhytte-markedet er todelt: et flertall selges raskt, mens en betydelig hale blir liggende lenge.</div>
+
+  <div class="hero-stat">
+    <div class="hero-big">17 dager</div>
+    <div class="hero-label">median antall dager fra publisert til markert solgt på FINN (jan–12. juni 2026)</div>
+    <div class="hero-sub">var 18 dager i 2025 og 2024 — i praksis uendret</div>
+  </div>
+
+  <div class="answer-body">
+    <p>For halvparten av alle solgte sjøhytter går det <strong>17 dager eller mindre</strong> fra annonsen blir publisert på FINN til hytta er markert som solgt. Tempoet er praktisk talt uendret fra fjoråret og forifjor.</p>
+
+    <p style="margin-top: 14px;"><strong>Men medianen forteller ikke hele historien.</strong> Sjøhytte-markedet har en uvanlig todelt profil:</p>
+    <ul>
+      <li><strong>62 % selges innen 30 dager</strong> — typisk attraktivt prisede objekter på populære steder, og noen salg som er forhandlet ferdig før publisering</li>
+      <li><strong>Bare 12 % bruker mellom 1 og 6 måneder</strong> — "midten" er nesten tom</li>
+      <li><strong>26 % bruker 6 måneder eller mer</strong> — objekter som har vært ute i flere publiseringsrunder, ofte med prisjustering underveis</li>
+    </ul>
+    <p>Snittet er derfor <strong>102 dager — mye høyere enn medianen på 17</strong> — fordi det dras opp av halen. Begge tall er reelle, men beskriver forskjellige typer salg. Medianen reflekterer "den typiske" sjøhytta som selges raskt; snittet reflekterer at det også er mange som blir liggende.</p>
+
+    <p style="margin-top: 14px;"><strong>Et viktigere signal er volumet:</strong> Det er solgt <strong>837 sjøhytter</strong> jan–12. juni 2026, opp fra 801 samme periode i 2025 og 716 i 2024 — en jevn vekst over tre år.</p>
+
+    <p style="font-size: 13px; color: var(--finn-text-muted); font-style: italic; margin-top: 14px;"><strong>Metode og kontekst:</strong> Vi måler tid fra publisering på FINN til megler markerer annonsen som solgt. Det er ikke det samme som meglerbransjens «salgstid», som vanligvis dekker tiden frem til budaksept og er bredere definert. Eiendom Norge rapporterte 83 dagers snitt salgstid for fritidsboliger samlet i 2025 — det og vårt tall måler forskjellige ting, og bør sammenlignes med varsomhet.</p>
+
+    <p><strong>Regionale forskjeller — samme periode 2024 / 2025 / 2026:</strong></p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Kystregion</th>
+        <th class="num">Dager 2024</th>
+        <th class="num">Dager 2025</th>
+        <th class="num">Dager 2026</th>
+        <th class="num">Solgt 2026</th>
+        <th class="num">Median pris</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Vestlandet</strong></td><td class="num">14</td><td class="num">14</td><td class="num pos">13</td><td class="num">307</td><td class="num">2,5 mill</td></tr>
+      <tr><td>Oslofjorden/Indre</td><td class="num">12</td><td class="num">15</td><td class="num">14</td><td class="num">61</td><td class="num">3,8 mill</td></tr>
+      <tr><td>Sør-/Østlandet kyst</td><td class="num">18</td><td class="num">17</td><td class="num">19</td><td class="num">309</td><td class="num">4,4 mill</td></tr>
+      <tr class="highlight"><td><strong>Nord-/Trøndelag</strong></td><td class="num">94</td><td class="num">59</td><td class="num pos">48</td><td class="num">142</td><td class="num">1,9 mill</td></tr>
+    </tbody>
+  </table>
+
+  <div class="answer-body" style="margin-top: 12px;">
+    <p><strong>Stabilt tempo på Vestlandet og Oslofjorden:</strong> Vestlandet (13 dager) og Oslofjorden (14) har holdt seg på omtrent samme nivå over tre år. Sør-/Østlandet er marginalt tregere i 2026 enn i fjor (19 mot 17 dager) — en mindre endring innenfor støy.</p>
+    <p><strong>Klar bedring i Nord-Norge og Trøndelag:</strong> Median tid fra publisert til solgt har gått fra 94 til 48 dager på to år. Markedet for sjøhytter i nord har strammet seg merkbart til.</p>
+    <p style="font-size: 13px; color: var(--finn-text-muted); font-style: italic;">NB: Eiendom Norge sin "salgstid" måler perioden fra annonse til budaksept på meglerens side og rapporterer typisk lengre tall (snitt 83 dager for hytter samlet i 2025). Våre tall ligger lavere fordi vi måler til solgt-markering på FINN, og inkluderer hytter som publiseres etter at salget i praksis er gjennomført (privat-/pre-market-salg).</p>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="qa">
+  <div class="question"><span class="q-number">3</span>Hvor mange hytteannonser har fått prisreduksjon, og er andelen høyere enn normalt? Finnes det noe som kjennetegner disse objektene?</div>
+
+  <div class="answer-headline">36 % av sjøhyttene har satt ned prisen — opp fra 33 % i fjor.</div>
+
+  <div class="stat-row">
+    <div class="stat-card coral">
+      <div class="stat-value">36,1 %</div>
+      <div class="stat-label">av aktive sjøhytter har hatt prisavslag (2026)</div>
+    </div>
+    <div class="stat-card grey">
+      <div class="stat-value">32,9 %</div>
+      <div class="stat-label">samme dag i fjor — opp 3,2 prosentpoeng</div>
+    </div>
+    <div class="stat-card grey">
+      <div class="stat-value">-12,8 %</div>
+      <div class="stat-label">snitt-nedslag når det settes ned</div>
+    </div>
+  </div>
+
+  <div class="answer-body">
+    <p>Drøyt en tredjedel av aktive sjøhytter har satt ned prisen siden de ble publisert — 3,2 prosentpoeng høyere enn samme dag i fjor (32,9 %). Til sammenligning har fjellhytter 39,4 % med prisavslag — så <strong>dette er ikke spesielt for sjøhytter</strong>, men nivået har krøket litt oppover.</p>
+    <p>At mange setter ned prisen <em>kombinert med</em> at sjøhytter selges på 17 dagers median, tyder på at selgere starter med å være ambisiøse på pris, justerer ned etter noen uker, og selger så raskt. Vår erfaring tilsier at <strong>prisavslag ikke nødvendigvis er et tegn på svakt marked — det kan også være et tegn på at selgere først tester taket</strong>.</p>
+    <p style="font-size: 13px; color: var(--finn-text-muted); font-style: italic;">Metode: Vi sammenligner høyeste registrerte prisantydning mot nåværende prisantydning i annonsehistorikken.</p>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="qa">
+  <div class="question"><span class="q-number">4</span>Hvilke områder/kommuner har størst utvalg av hytter nå? Hvor har utvalget økt mest? Og motsatt: hvor er det mest attraktivt å eie fritidsbolig nå?</div>
+
+  <div class="answer-headline">Kragerø og Lindesnes har flest sjøhytter — begge har vokst 23-25 % YoY.</div>
+
+  <div class="answer-body"><p><strong>Topp 10 sjøhytte-kommuner i Norge:</strong></p></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Kommune</th>
+        <th>Fylke</th>
+        <th class="num">Aktive nå</th>
+        <th class="num">Aktive i fjor</th>
+        <th class="num">Endring</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="highlight"><td><strong>Kragerø</strong></td><td>Telemark</td><td class="num">65</td><td class="num">53</td><td class="num pos">+22,6 %</td></tr>
+      <tr class="highlight"><td><strong>Lindesnes</strong></td><td>Agder</td><td class="num">65</td><td class="num">52</td><td class="num pos">+25,0 %</td></tr>
+      <tr><td>Larvik</td><td>Vestfold</td><td class="num">46</td><td class="num">54</td><td class="num neg">-14,8 %</td></tr>
+      <tr><td>Risør</td><td>Agder</td><td class="num">46</td><td class="num">62</td><td class="num neg">-25,8 %</td></tr>
+      <tr><td>Fredrikstad</td><td>Østfold</td><td class="num">44</td><td class="num">51</td><td class="num neg">-13,7 %</td></tr>
+      <tr><td>Asker</td><td>Akershus</td><td class="num">44</td><td class="num">53</td><td class="num neg">-17,0 %</td></tr>
+      <tr><td>Kristiansand</td><td>Agder</td><td class="num">38</td><td class="num">35</td><td class="num pos">+8,6 %</td></tr>
+      <tr><td>Hvaler</td><td>Østfold</td><td class="num">36</td><td class="num">43</td><td class="num neg">-16,3 %</td></tr>
+      <tr><td>Bamble</td><td>Telemark</td><td class="num">33</td><td class="num">29</td><td class="num pos">+13,8 %</td></tr>
+      <tr><td>Porsgrunn</td><td>Telemark</td><td class="num">25</td><td class="num">18</td><td class="num pos">+38,9 %</td></tr>
+    </tbody>
+  </table>
+
+  <div class="answer-body" style="margin-top: 16px;">
+    <p><strong>Et tydelig geografisk mønster:</strong></p>
+    <ul>
+      <li><strong>Telemark vokser:</strong> Kragerø +23 %, Bamble +14 %, Porsgrunn +39 % — flere som vil ut av sjøhyttene sine</li>
+      <li><strong>Lindesnes/Sør-Agder vokser:</strong> +25 % flere annonser ute enn i fjor</li>
+      <li><strong>Vestfold/Østfold/Oslofjorden krymper:</strong> Larvik -15 %, Risør -26 %, Hvaler -16 %, Asker -17 %, Fredrikstad -14 % — færre kommer på markedet</li>
+    </ul>
+    <p><strong>Hvor er det færrest sjøhytter ute akkurat nå?</strong> Indre Oslofjord (Asker, Hvaler) og Risør har klar nedgang i tilbud — der får færre velge mellom færre objekter.</p>
+  </div>
+</div>
+
+<!-- Q5 — PRICE SEGMENTS, THE KEY INSIGHT -->
+<div class="qa">
+  <div class="question"><span class="q-number">5</span>Hvordan fordeler sjøhyttene seg på prissegmenter? Har det endret seg fra i fjor?</div>
+
+  <div class="answer-headline">42 % av sjøhyttene er under 3 millioner — men antall ultra-eksklusive over 20 mill har mer enn doblet seg.</div>
+
+  <div class="answer-body"><p><strong>Først: historisk utvikling siste 2 år — slik vi ser det er en reell trend, ikke bare en snapshot:</strong></p></div>
+
+  <div style="background: var(--finn-grey-100); padding: 20px; border-radius: 12px; margin: 12px 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div>
+        <div style="font-size: 14px; font-weight: 700; color: var(--finn-text); margin-bottom: 8px;">Aktive sjøhytter <strong>under 3 millioner</strong> (juli 2024–juni 2026)</div>
+        <canvas id="chartUnder3M" width="500" height="260"></canvas>
+      </div>
+      <div>
+        <div style="font-size: 14px; font-weight: 700; color: var(--finn-text); margin-bottom: 8px;">Aktive sjøhytter <strong>over 20 millioner</strong> (juli 2024–juni 2026)</div>
+        <canvas id="chartOver20M" width="500" height="260"></canvas>
+      </div>
+    </div>
+    <div style="font-size: 12px; color: var(--finn-text-muted); margin-top: 12px; font-style: italic;">Linjene viser antall aktive sjøhytter på FINN den 15. hver måned. Sesongmønsteret (topp i juni, bunn i januar) gjentar seg, men nivåene har endret seg klart YoY.</div>
+  </div>
+
+  <div class="answer-body"><p><strong>Slik fordeler de 1,535 sjøhyttene seg på prissegmenter i dag (sammenlignet med 1,692 sjøhytter samme dag i fjor):</strong></p></div>
+
+  <div class="price-seg-wrap">
+
+    <div class="price-seg">
+      <div class="price-seg-label">Under 3M</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 92.8%;"><span class="value-inside">650 sjøhytter (42,3 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 100%;"><span class="value-inside">772 sjøhytter (45,6 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-neg">-122 stk<br><span style="font-size:11px; font-weight: 500;">-16 %</span></div>
+    </div>
+
+    <div class="price-seg">
+      <div class="price-seg-label">3-5M</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 67.8%;"><span class="value-inside">475 (30,9 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 68.9%;"><span class="value-inside">532 (31,4 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-neg">-57 stk<br><span style="font-size:11px; font-weight: 500;">-11 %</span></div>
+    </div>
+
+    <div class="price-seg">
+      <div class="price-seg-label">5-7M</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 28.3%;"><span class="value-outside">198 (12,9 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 24.6%;"><span class="value-outside">190 (11,2 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-pos">+8 stk<br><span style="font-size:11px; font-weight: 500;">+4 %</span></div>
+    </div>
+
+    <div class="price-seg">
+      <div class="price-seg-label">7-10M</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 16%;"><span class="value-outside">112 (7,3 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 15.7%;"><span class="value-outside">121 (7,1 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta">-9 stk<br><span style="font-size:11px; font-weight: 500;">-7 %</span></div>
+    </div>
+
+    <div class="price-seg">
+      <div class="price-seg-label">10-20M</div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar now"><span class="label">2026</span><div class="track"><div class="fill" style="width: 10.3%;"><span class="value-outside">72 (4,7 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 8.5%;"><span class="value-outside">66 (3,9 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-pos">+6 stk<br><span style="font-size:11px; font-weight: 500;">+9 %</span></div>
+    </div>
+
+    <div class="price-seg">
+      <div class="price-seg-label"><strong>Over 20M</strong></div>
+      <div class="price-seg-bars">
+        <div class="price-seg-bar highlight"><span class="label">2026</span><div class="track"><div class="fill" style="width: 4%;"><span class="value-outside">28 (1,8 %)</span></div></div></div>
+        <div class="price-seg-bar then"><span class="label">2025</span><div class="track"><div class="fill" style="width: 1.7%;"><span class="value-outside">13 (0,8 %)</span></div></div></div>
+      </div>
+      <div class="price-seg-delta delta-pos">+15 stk<br><span style="font-size:11px; font-weight: 500;">+115 %</span></div>
+    </div>
+
+  </div>
+
+  <div class="answer-body" style="margin-top: 16px;">
+    <p><strong>Den viktigste innsikten:</strong> Sjøhytte-tilbudet polariseres.</p>
+    <ul>
+      <li><strong>Under 3M</strong> er fortsatt det største segmentet (42 %), men det er <strong>122 færre rimelige sjøhytter</strong> til salgs enn for et år siden — en nedgang på 16 %</li>
+      <li><strong>3-5M</strong> har også krympet med 11 %</li>
+      <li><strong>Over 20M</strong> har <strong>mer enn doblet seg</strong> — fra 13 til 28 ultra-eksklusive sjøhytter (+115 %)</li>
+      <li>Også 10-20M-segmentet har vokst (+9 %)</li>
+    </ul>
+    <p>Med andre ord: <strong>Det forsvinner rimelige sjøhytter fra markedet, samtidig som det dukker opp stadig flere multi-millionseiendommer.</strong> Det øverste segmentet er fortsatt lite i antall, men veksten er dramatisk.</p>
+  </div>
+</div>
+
+<!-- Q6 -->
+<div class="qa">
+  <div class="question"><span class="q-number">6</span>Hva søker folk mest etter i hytteannonser nå? Har adferden endret seg?</div>
+
+  <div class="answer-headline">Sjøhytter får 5,680 sidevisninger per annonse — over dobbelt så mye som andre hyttetyper.</div>
+
+  <div class="stat-row">
+    <div class="stat-card dark">
+      <div class="stat-value">5,680</div>
+      <div class="stat-label">snitt sidevisninger per sjøhytte-annonse (siste 60 dager)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">125</div>
+      <div class="stat-label">snitt favorittmerkinger per sjøhytte</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">1,19</div>
+      <div class="stat-label">snitt meldinger til megler per sjøhytte</div>
+    </div>
+  </div>
+
+  <div class="answer-body">
+    <p>Sjøhyttene får <strong>2,4 ganger flere sidevisninger</strong> og <strong>nesten dobbelt så mange meldinger</strong> til megler per annonse som fjellhytter. Det er klart størst etterspørselsoverskudd på sjøhytter.</p>
+    <p>Når man kombinerer dette med at <strong>antall sjøhytter til salgs er ned 9 %</strong>, og at <strong>antall solgte sjøhytter har vokst</strong> (837 i 2026 vs 716 i 2024, +17 %), peker tallene mot et marked der etterspørselen overgår tilbudet.</p>
+    <p style="font-size: 13px; color: var(--finn-text-muted); font-style: italic;">Metode: Snittet sidevisninger og favoritter per annonse for ads publisert siste 60 dager. Vi har ikke detaljerte søkedata som kan si hva folk konkret leter etter — men trafikken peker tydelig mot sjøhyttene.</p>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="qa">
+  <div class="question"><span class="q-number">7</span>Er dette et marked der man faktisk kan gjøre et kupp? Hva vil du trekke frem?</div>
+
+  <div class="answer-headline">Nei — ikke hvis du skal ha sjøhytte. Sjøhyttemarkedet er selgers marked.</div>
+
+  <div class="stat-row">
+    <div class="stat-card coral">
+      <span class="tag coral">Sjøhytter: ikke kupp-marked</span>
+      <div style="font-size: 15px; line-height: 1.5; margin-top: 8px;">
+        <strong>17 dager fra publisert til solgt</strong> (median) — går raskt<br>
+        <strong>Vestlandet og Oslofjorden:</strong> 13 dager median<br>
+        <strong>122 færre rimelige sjøhytter</strong> (-16 %) i segmentet under 3 mill<br>
+        <strong>Antall sjøhytter over 20 mill har mer enn doblet seg</strong>
+      </div>
+    </div>
+    <div class="stat-card grey">
+      <span class="tag">Hvis du vil ha kupp, må du se mot fjellet</span>
+      <div style="font-size: 15px; line-height: 1.5; margin-top: 8px;">
+        Fjellhytter bruker 118 dager fra publisert til solgt (opp fra 84 i fjor — +40 %). 39 % har prisavslag. <strong>Det er der kjøper sitter med kortene</strong>, ikke ved sjøen.
+      </div>
+    </div>
+  </div>
+
+  <div class="answer-body" style="margin-top: 16px;">
+    <p><strong>For sjøhytte-jegere:</strong> Forvent å være rask. Halvparten av sjøhyttene går unna på 17 dager eller mindre. Median salgspris for sjøhytter solgt jan–12. juni 2026 er 2,950 kkr, ned fra 3,100 kkr samme periode 2025 — så prisutviklingen er ikke entydig opp. Vil du ha en rimelig sjøhytte, må du være forberedt på å gå glipp av noen før du vinner.</p>
+    <p><strong>Tre konkrete råd for sjøhytte-jegere:</strong></p>
+    <ol>
+      <li><strong>Vurder Telemarks-kysten</strong> — Kragerø, Bamble, Porsgrunn har flest sjøhytter til salgs og har vokst mest YoY</li>
+      <li><strong>Lindesnes</strong> har 25 % flere annonser ute enn i fjor — flere å velge mellom på Sørlandet</li>
+      <li><strong>Toppsegmentet over 10 millioner</strong> har lengst liggetid og flest prisavslag — her er det reelt forhandlingsrom for de som har budsjett</li>
+    </ol>
+  </div>
+
+  <div class="quote">
+    Sjøhytte-drømmen blir vanskeligere å realisere — særlig hvis du vil ha noe rimelig. Det er 122 færre sjøhytter under 3 millioner til salgs enn i fjor (en nedgang på 16 %), og det går i median 17 dager fra annonsen publiseres til hytta er solgt. Samtidig har antall sjøhytter over 20 millioner gått fra 13 til 28 — fortsatt et lite segment, men en dobling på ett år. Vil du ha en sjøhytte, må du være rask. Er du på jakt etter et ekte kupp, må du se mot fjellet — der er bildet helt motsatt.
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  Tall basert på FINN sin database per 12. juni 2026. Kategoriseringen "Ved sjøen" er FINN sin offisielle hytte-kategori valgt av annonsør (situation: COAST). Kategori: realestate-leisure-sale (fritidsboliger til salgs). "Dager fra publisert til solgt" måler tid fra annonsen ble publisert til den ble markert som solgt på FINN — ikke nødvendigvis samme som meglerbransjens definisjon av liggetid, som måler til budgivning er avsluttet. Engasjement: organic_page_views, favorite og sent_message siste 60 dager. Prissegmenter basert på prisantydning.
+</div>
+
+</div>
+
+<script>
+const months = ['Jul 24','Aug 24','Sep 24','Okt 24','Nov 24','Des 24','Jan 25','Feb 25','Mar 25','Apr 25','Mai 25','Jun 25','Jul 25','Aug 25','Sep 25','Okt 25','Nov 25','Des 25','Jan 26','Feb 26','Mar 26','Apr 26','Mai 26','Jun 26'];
+const under3M = [713, 726, 688, 614, 500, 385, 334, 334, 372, 565, 666, 786, 766, 691, 617, 539, 448, 338, 293, 273, 317, 463, 603, 649];
+const over20M = [7, 10, 9, 8, 5, 3, 2, 2, 3, 4, 11, 12, 12, 11, 11, 9, 8, 4, 3, 2, 3, 6, 16, 28];
+
+const commonOpts = {
+  responsive: false,
+  maintainAspectRatio: false,
+  layout: { padding: { left: 4, right: 12, top: 8, bottom: 4 } },
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: {
+        font: { family: 'Inter', size: 10, weight: '600' },
+        color: '#767171',
+        maxRotation: 0,
+        autoSkip: true,
+        maxTicksLimit: 8
+      }
+    },
+    y: {
+      beginAtZero: true,
+      ticks: {
+        font: { family: 'Inter', size: 11, weight: '500' },
+        color: '#767171'
+      },
+      grid: { color: '#E8E8E8' }
+    }
+  },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      titleFont: { family: 'Inter', size: 13 },
+      bodyFont: { family: 'Inter', size: 13 },
+      callbacks: {
+        label: (ctx) => ctx.parsed.y + ' sjøhytter'
+      }
+    }
+  }
+};
+
+// Under 3M chart
+new Chart(document.getElementById('chartUnder3M').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [{
+      data: under3M,
+      borderColor: '#0063FB',
+      backgroundColor: 'rgba(6, 190, 251, 0.15)',
+      fill: true,
+      borderWidth: 3,
+      pointRadius: 3,
+      pointBackgroundColor: '#0063FB',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 1,
+      tension: 0.3
+    }]
+  },
+  options: commonOpts
+});
+
+// Over 20M chart
+new Chart(document.getElementById('chartOver20M').getContext('2d'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [{
+      data: over20M,
+      borderColor: '#28CD94',
+      backgroundColor: 'rgba(40, 205, 148, 0.18)',
+      fill: true,
+      borderWidth: 3,
+      pointRadius: 3,
+      pointBackgroundColor: '#28CD94',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 1,
+      tension: 0.3
+    }]
+  },
+  options: commonOpts
+});
+</script>
+
+</body>
+</html>
